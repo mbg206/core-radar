@@ -1,6 +1,6 @@
 import { GeoJSONSource } from "maplibre-gl";
-import { MAP } from "../map/map";
-import { fetchNWS } from "./nws";
+import { MAP } from "../../map/map";
+import { fetchNWS } from "./api";
 
 interface RadarStation {
     lon: number;

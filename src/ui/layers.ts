@@ -1,27 +1,39 @@
 import { MAP } from "../map/map";
+import { startAlertPoller, stopAlertPoller } from "../network/nws/alerts";
 import { CATEGORIES } from "../product/category/categories";
 import { loadProduct } from "../product/manager";
 import { ProductCategory, ProductType } from "../product/types";
 
 const QUICK_CONTROL_CONTAINER = document.getElementById("quick-controls") as HTMLElement;
 
-function addQuickControl(text: string, toggled: boolean) {
+function addQuickControl(text: string, toggled: boolean, load: () => void, unload: () => void) {
     const button = document.createElement("button");
     button.textContent = text;
     button.classList.add("bubble", "control");
     if (toggled) {
         button.classList.add("enabled");
+        load();
     }
-    button.addEventListener("click", () => button.classList.toggle("enabled"))
+    button.addEventListener("click", () => button.classList.toggle("enabled") ? load() : unload());
 
     QUICK_CONTROL_CONTAINER.append(button);
     return button;
 }
 
-addQuickControl("Show MDs", true);
-addQuickControl("Show Alerts", true);
-addQuickControl("Show Reports", false);
-// addQuickControl("Show Outlook", false);
+function registerQuickControls() {
+    addQuickControl("Show MDs", true, () => {}, () => {});
+    addQuickControl("Show Alerts", true, () => {
+        startAlertPoller();
+        MAP.setLayoutProperty("wx_alerts", "visibility", "visible", {validate: false})
+        MAP.setLayoutProperty("wx_alerts_line", "visibility", "visible", {validate: false})
+    }, () => {
+        stopAlertPoller();
+        MAP.setLayoutProperty("wx_alerts", "visibility", "none", {validate: false})
+        MAP.setLayoutProperty("wx_alerts_line", "visibility", "none", {validate: false})
+    });
+    addQuickControl("Show Reports", false, () => {}, () => {});
+    // addQuickControl("Show Outlook", false);
+}
 
 
 // notebook
@@ -79,7 +91,10 @@ for (const category of CATEGORIES) {
     }
 
     if (first) {
-        MAP.on("load", () => selectCategory(category, container));
+        MAP.on("load", () => {
+            selectCategory(category, container);
+            registerQuickControls();
+        });
         first = false;
     }
 

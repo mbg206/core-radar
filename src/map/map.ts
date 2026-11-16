@@ -39,6 +39,7 @@ MAP.on('error', (e) => {
 });
 
 export const OUTLOOK_SOURCE = () => MAP.getSource<maplibregl.GeoJSONSource>("outlook");
+export const ALERTS_SOURCE = () => MAP.getSource<maplibregl.GeoJSONSource>("alerts");
 export function clearGeoJSONSource(source: maplibregl.GeoJSONSource) {
     source.setData(EMPTY_FEATURES);
 }

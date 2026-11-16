@@ -29,7 +29,8 @@ export const STYLE: StyleSpecification = {
       tiles: ["https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0q/{z}/{x}/{y}.png"]
     },
     stations: EMPTY_GEOJSON,
-    outlook: EMPTY_GEOJSON
+    outlook: EMPTY_GEOJSON,
+    alerts: EMPTY_GEOJSON
   },
   sprite: new URL("./compiled/sprites", document.baseURI).href,
   glyphs: `${new URL("./assets/glyphs", document.baseURI).href}/{fontstack}/{range}.pbf`,
@@ -654,9 +655,9 @@ export const STYLE: StyleSpecification = {
       }
     },
     {
-      "id": "wx_outlook",
-      "type": "fill",
-      "source": "outlook",
+      id: "wx_outlook",
+      type: "fill",
+      source: "outlook",
       filter: [
         "all",
         ["!", [
@@ -665,16 +666,16 @@ export const STYLE: StyleSpecification = {
           ["literal", ["CIG1", "CIG2", "CIG3"]]
         ]]
       ],
-      "paint": {
+      paint: {
         "fill-antialias": false,
         "fill-color": ["get", "fill"],
         "fill-opacity": OVERLAY_ZOOM_INTERP
       }
     },
     {
-      "id": "wx_outlook_int",
-      "type": "fill",
-      "source": "outlook",
+      id: "wx_outlook_int",
+      type: "fill",
+      source: "outlook",
       filter: [
         "all",
         [
@@ -683,7 +684,7 @@ export const STYLE: StyleSpecification = {
           ["literal", ["CIG1", "CIG2", "CIG3"]]
         ]
       ],
-      "paint": {
+      paint: {
         "fill-antialias": false,
         "fill-opacity": OVERLAY_ZOOM_INTERP,
         "fill-pattern": ["get", "label"]
@@ -700,17 +701,36 @@ export const STYLE: StyleSpecification = {
       }
     },
     {
-      "id": "wx_outlook_line",
-      "type": "line",
-      "source": "outlook",
-      "paint": {
+      id: "wx_outlook_line",
+      type: "line",
+      source: "outlook",
+      paint: {
         "line-color": ["get", "stroke"],
-        "line-width": 3
+        "line-width": zoomInterp([4, 2], [8, 3])
       }
     },
     {
-      "id": "wx_outlook_label",
-      "type": "symbol",
+      id: "wx_alerts",
+      type: "fill",
+      source: "alerts",
+      paint: {
+        "fill-antialias": false,
+        "fill-color": ["get", "fill"],
+        "fill-opacity": OVERLAY_ZOOM_INTERP
+      }
+    },
+    {
+      id: "wx_alerts_line",
+      type: "line",
+      source: "alerts",
+      paint: {
+        "line-color": ["get", "stroke"],
+        "line-width": zoomInterp([4, 0.5], [13, 3])
+      }
+    },
+    {
+      id: "wx_outlook_label",
+      type: "symbol",
       "layout": {
         "text-field": ["get", "label"],
         "text-font": [
@@ -732,14 +752,14 @@ export const STYLE: StyleSpecification = {
         "text-optional": false,
         "symbol-spacing": 500
       },
-      "paint": {
+      paint: {
         "text-halo-blur": 0,
         "text-color": ["get", "stroke"],
         "text-halo-color": "rgba(0, 0, 0, 1)",
         "text-halo-width": 0.7
       },
       "minzoom": 3,
-      "source": "outlook"
+      source: "outlook"
     },
     {
       id: "wx_stations",
@@ -917,6 +937,5 @@ function styleJSON() {
   obj.sprite = "https://mbg206.github.io/core-radar/compiled/sprites";
   obj.glyphs = "https://mbg206.github.io/core-radar/assets/glyphs/{fontstack}/{range}.pbf";
   console.log(obj);
-  //return JSON.stringify(obj, null, "  ");
 }
 (window as any).styleJSON = styleJSON;

@@ -4,7 +4,12 @@ export async function fetchOK(url: RequestInfo) {
     return res;
 }
 
-abstract class Poller {
+export async function fetchJSON(url: RequestInfo) {
+    const res = await fetchOK(url);
+    return await res.json();
+}
+
+export abstract class Poller {
     controller = new AbortController();
     timeout: number
     start: () => Promise<void>
@@ -70,4 +75,5 @@ export class FetchPoller extends Poller {
     }
 }
 
+export const SECONDS = 1 * 1000;
 export const MINUTES = 1 * 60 * 1000;
