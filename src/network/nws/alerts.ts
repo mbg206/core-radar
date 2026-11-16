@@ -1,10 +1,11 @@
 import { FeatureCollection, MultiPolygon, Polygon } from "geojson";
-import { ALERTS_SOURCE } from "../../map/map";
+import { ALERTS_SOURCE, clearGeoJSONSource } from "../../map/map";
 import { fetchJSON, FetchPoller, Poller, SECONDS } from "../util";
 import { NWS_BASE_URL } from "./api";
 import { CRConfig } from "../../config";
 
 let alertPoller: Poller;
+let pollerStopTimeout: number = null;
 let alerts: FeatureCollection;
 
 const MAP_REF_BASE = "https://mapservices.weather.noaa.gov/static/rest/services/nws_reference_maps/nws_reference_map/MapServer";
@@ -214,12 +215,21 @@ async function handleAlertData(data: FeatureCollection) {
 }
 
 export function startAlertPoller() {
+    if (pollerStopTimeout != null) {
+        clearTimeout(pollerStopTimeout);
+        return;
+    }
+
     alertPoller = new FetchPoller(3000 * SECONDS, NWS_BASE_URL + "/alerts/active?status=actual", handleAlertData);
     alertPoller.start();
 }
 
 export function stopAlertPoller() {
-    alertPoller.stop();
+    pollerStopTimeout = setTimeout(() => {
+        alertPoller.stop();
+        clearGeoJSONSource(ALERTS_SOURCE());
+        pollerStopTimeout = null;
+    }, 20000);
 }
 
 
