@@ -82,4 +82,3 @@ export function hideOutlookControls() {
     activeProdBtn = null;
     OUTLOOK_CONTROLS.innerHTML = "";
 }
-    OUTLOOK_CONTROLS.innerHTML = "";
