@@ -2,11 +2,13 @@ import { FeatureCollection, MultiPolygon, Polygon } from "geojson";
 import { ALERTS_SOURCE } from "../../map/map";
 import { fetchJSON, FetchPoller, Poller, SECONDS } from "../util";
 import { NWS_BASE_URL } from "./api";
+import { CRConfig } from "../../config";
 
 let alertPoller: Poller;
 let alerts: FeatureCollection;
 
 const MAP_REF_BASE = "https://mapservices.weather.noaa.gov/static/rest/services/nws_reference_maps/nws_reference_map/MapServer";
+const IEM_API_BASE = "https://mesonet.agron.iastate.edu/api/1";
 
 
 // key = zone IDs, prepended with 'f' if fire zone
@@ -15,7 +17,7 @@ export function clearGeometryCache() {
     ZONE_GEOMETRY_CACHE.clear();
 }
 function checkCacheSize() {
-    if (ZONE_GEOMETRY_CACHE.size < 5_000) {
+    if (ZONE_GEOMETRY_CACHE.size < (CRConfig.HIGH_QUALITY_GEOMETRY ? 5_000 : 10_000)) {
         return;
     }
 
@@ -104,6 +106,37 @@ async function fetchZoneGeometry(keys: Iterable<string>) {
     }
 }
 
+async function fetchZoneGeometrySimple(keys: Iterable<string>) {
+    const states = new Set();
+    const fireStates = new Set();
+    for (const key of keys) {
+        const isFire = key.charAt(0) == 'f';
+        const state = isFire ? key.slice(1, 3) : key.slice(0, 2);
+        (isFire ? fireStates : states).add(state);
+    }
+
+    const reqs: Promise<any>[] = [];
+    states.forEach(state => reqs.push(fetchJSON(`${IEM_API_BASE}/nws/ugcs.geojson?state=${state}`)));
+    fireStates.forEach(state => reqs.push(fetchJSON(`${IEM_API_BASE}/nws/ugcs.geojson?state=${state}&just_firewx=true`)));
+
+    const ress = await Promise.allSettled(reqs);
+
+    for (let i = 0; i < ress.length; i++) {
+        const data = ress[i];
+        if (data.status == "rejected") {
+            console.error("Failed to request zone polygons!");
+            continue;
+        }
+
+        const isFire = i >= states.size;
+        for (const feature of data.value.features) {
+            const ugc = feature.properties.ugc;
+            const key = isFire ? 'f' + ugc : ugc;
+            putZoneCache(key, feature.geometry);
+        }
+    }
+}
+
 async function handleAlertData(data: FeatureCollection) {
     if (data.features.length == alerts?.features.length) {
         let difference = false;
@@ -159,7 +192,12 @@ async function handleAlertData(data: FeatureCollection) {
         }
     }
 
-    await fetchZoneGeometry(keyReqs);
+    if (CRConfig.HIGH_QUALITY_GEOMETRY) {
+        await fetchZoneGeometry(keyReqs);
+    }
+    else {
+        await fetchZoneGeometrySimple(keyReqs);
+    }
     checkCacheSize();
 
     // add fetched geometry to needed coordinates lists
