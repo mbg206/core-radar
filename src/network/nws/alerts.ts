@@ -4,6 +4,7 @@ import { fetchJSON, FetchPoller, Poller, SECONDS } from "../util";
 import { NWS_BASE_URL } from "./api";
 import { CRConfig } from "../../config";
 
+// currently does NOT fetch all offshore/marine alerts...hopefully will be added to the NWS API soon(ish)
 let alertPoller: Poller;
 let pollerStopTimeout: number = null;
 let alerts: FeatureCollection;
@@ -153,6 +154,8 @@ async function handleAlertData(data: FeatureCollection) {
         }
     }
 
+    alerts = data;
+
     // fill geometry from cache; find what needs fetched
 
     const keyReqs = new Set<string>();
@@ -220,7 +223,7 @@ export function startAlertPoller() {
         return;
     }
 
-    alertPoller = new FetchPoller(3000 * SECONDS, NWS_BASE_URL + "/alerts/active?status=actual", handleAlertData);
+    alertPoller = new FetchPoller(30 * SECONDS, NWS_BASE_URL + "/alerts/active?status=actual", handleAlertData);
     alertPoller.start();
 }
 
