@@ -224,7 +224,6 @@ export function startAlertPoller() {
     }
 
     alertPoller = new FetchPoller(30 * SECONDS, NWS_BASE_URL + "/alerts/active?status=actual", handleAlertData);
-    alertPoller.start();
 }
 
 export function stopAlertPoller() {

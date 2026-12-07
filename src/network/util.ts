@@ -14,11 +14,11 @@ export abstract class Poller {
     timeout: number
     start: () => Promise<void>
 
-    constructor(interval: number, handler: (data: any) => void) {
+    constructor(interval: number, handler: (data: any) => void | Promise<void>) {
         this.start = () => this.pollerFetch()
-            .then((data) => {
+            .then(async (data) => {
                 if (this.controller.signal.aborted) return;
-                handler(data);
+                await handler(data);
             })
             .catch(e => {
                 if (this.controller.signal.aborted) return;
