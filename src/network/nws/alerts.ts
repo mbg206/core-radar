@@ -1,4 +1,5 @@
 import { FeatureCollection, MultiPolygon, Polygon } from "geojson";
+import { Geom, union } from "polyclip-ts";
 import { ALERTS_SOURCE, clearGeoJSONSource } from "../../map/map";
 import { fetchJSON, FetchPoller, Poller, SECONDS } from "../util";
 import { NWS_BASE_URL } from "./api";
@@ -212,6 +213,11 @@ async function handleAlertData(data: FeatureCollection) {
             coordinates.push(...cached);
         }
         else console.error("ZONE NOT FOUND: " + key);
+    }
+
+    for (const feature of data.features) {
+        const geometry = feature.geometry as MultiPolygon;
+        geometry.coordinates = union(geometry.coordinates as Geom);
     }
 
     ALERTS_SOURCE().setData(data);

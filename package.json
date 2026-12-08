@@ -15,6 +15,7 @@
   "author": "mbg206",
   "license": "ISC",
   "dependencies": {
-    "maplibre-gl": "^6.7.0"
+    "maplibre-gl": "^6.7.0",
+    "polyclip-ts": "^0.16.8"
   }
 }
